@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#2563eb">
+  <title>Maternidad - MedCitas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #2563eb; --success: #059669; --warning: #d97706; --danger: #dc2626; --bg: #f0f4f8; --card: #ffffff; --text: #1e293b; --text-light: #64748b; --border: #e2e8f0; --safe-bottom: env(safe-area-inset-bottom, 16px); }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { background:var(--bg); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--text); min-height:100vh; padding-bottom:calc(70px + var(--safe-bottom)); overflow-x:hidden; }
+    .app-header { background:linear-gradient(135deg,#1e40af,#2563eb); color:white; padding:12px 16px; position:sticky; top:0; z-index:1000; box-shadow:0 2px 12px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:space-between; }
+    .app-header h1 { font-size:1.2rem; font-weight:700; margin:0; }
+    .header-date { font-size:0.75rem; opacity:0.9; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,0.95); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); display:flex; justify-content:space-around; padding:8px 0 calc(8px + var(--safe-bottom)); box-shadow:0 -1px 10px rgba(0,0,0,0.1); z-index:1000; border-top:1px solid var(--border); }
+    .nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 12px; border-radius:12px; cursor:pointer; color:var(--text-light); font-size:0.7rem; font-weight:500; border:none; background:none; }
+    .nav-item.active { color:var(--primary); background:rgba(37,99,235,0.1); }
+    .nav-item i { font-size:1.3rem; }
+    .main-content { padding:16px; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+    .stat-card { background:var(--card); border-radius:14px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.06); border:1px solid var(--border); cursor:pointer; }
+    .stat-header { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+    .stat-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .stat-icon.blue { background:#eff6ff; color:#2563eb; } .stat-icon.green { background:#ecfdf5; color:#059669; } .stat-icon.orange { background:#fffbeb; color:#d97706; } .stat-icon.red { background:#fef2f2; color:#dc2626; }
+    .stat-value { font-size:1.5rem; font-weight:700; line-height:1; }
+    .stat-label { font-size:0.75rem; color:var(--text-light); }
+    .card-app { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06); border:1px solid var(--border); }
+    .card-title-app { font-size:1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .cita-item { display:flex; align-items:center; gap:10px; padding:10px; background:#f8fafc; border-radius:12px; margin-bottom:8px; }
+    .cita-hora { background:var(--primary); color:white; padding:6px 8px; border-radius:10px; font-weight:700; font-size:0.75rem; min-width:48px; text-align:center; }
+    .cita-hora.completada { background:var(--success); } .cita-hora.cancelada { background:var(--danger); }
+    .cita-info { flex:1; min-width:0; cursor:pointer; }
+    .cita-paciente { font-weight:600; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cita-detalle { font-size:0.8rem; color:var(--text-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .badge-app { padding:3px 8px; border-radius:12px; font-size:0.65rem; font-weight:700; white-space:nowrap; text-transform:uppercase; letter-spacing:0.3px; }
+    .badge-pendiente { background:#fef3c7; color:#92400e; } .badge-completada { background:#d1fae5; color:#065f46; } .badge-cancelada { background:#fee2e2; color:#991b1b; }
+    .badge-primera { background:#eff6ff; color:#2563eb; } .badge-consecutiva { background:#ecfdf5; color:#059669; }
+    .btn-app { padding:10px 16px; border-radius:12px; font-weight:600; font-size:0.9rem; border:none; cursor:pointer; transition:all 0.15s; display:inline-flex; align-items:center; gap:6px; justify-content:center; }
+    .btn-app:active { transform:scale(0.96); } .btn-app:disabled { opacity:0.5; pointer-events:none; }
+    .btn-primary-app { background:var(--primary); color:white; } .btn-success-app { background:var(--success); color:white; } .btn-danger-app { background:var(--danger); color:white; } .btn-block { width:100%; }
+    .btn-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; border:none; cursor:pointer; color:white; }
+    .btn-icon-success { background:var(--success); } .btn-icon-danger { background:var(--danger); }
+    .search-wrapper { position:relative; margin-bottom:12px; }
+    .search-wrapper i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#94a3b8; }
+    .search-input { width:100%; padding:12px 16px 12px 40px; border-radius:12px; border:1px solid var(--border); font-size:0.9rem; background:#f8fafc; }
+    .search-input:focus { outline:none; border-color:var(--primary); background:white; box-shadow:0 0 0 3px rgba(37,99,235,0.1); }
+    .modal-app { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:2000; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+    .modal-app.show { opacity:1; pointer-events:auto; }
+    .modal-app-content { background:white; width:100%; max-height:90vh; border-radius:20px 20px 0 0; overflow-y:auto; padding:20px; transform:translateY(100%); transition:transform 0.3s ease-out; }
+    .modal-app.show .modal-app-content { transform:translateY(0); }
+    .modal-handle { width:40px; height:4px; background:#d1d5db; border-radius:2px; margin:0 auto 16px; }
+    .modal-app-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .modal-app-title { font-size:1.1rem; font-weight:700; }
+    .modal-close { width:32px; height:32px; border-radius:50%; border:none; background:#f1f5f9; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.9rem; }
+    .form-group-app { margin-bottom:14px; }
+    .form-label-app { display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--text); }
+    .form-input-app { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border); font-size:0.9rem; background:#f8fafc; }
+    .form-input-app:focus { outline:none; border-color:var(--primary); background:white; box-shadow:0 0 0 3px rgba(37,99,235,0.1); }
+    textarea.form-input-app { resize:vertical; min-height:80px; }
+    select.form-input-app { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+    .paciente-card { background:#f8fafc; border-radius:12px; padding:14px; margin-bottom:8px; cursor:pointer; border:1px solid var(--border); }
+    .paciente-card:active { background:#f1f5f9; }
+    .paciente-header { display:flex; justify-content:space-between; align-items:start; margin-bottom:6px; }
+    .paciente-nombre { font-weight:600; font-size:0.95rem; }
+    .paciente-cedula { font-size:0.8rem; color:var(--text-light); }
+    .paciente-info { display:flex; gap:12px; flex-wrap:wrap; font-size:0.8rem; color:var(--text-light); }
+    .empty-state { text-align:center; padding:24px; color:var(--text-light); }
+    .empty-state i { font-size:2.5rem; margin-bottom:12px; opacity:0.5; }
+    .quick-actions { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+    .quick-action { background:var(--card); border-radius:14px; padding:16px; text-align:center; cursor:pointer; border:1px solid var(--border); }
+    .quick-action:active { transform:scale(0.96); }
+    .quick-action i { font-size:1.5rem; margin-bottom:8px; }
+    .quick-action .qa-label { font-size:0.8rem; font-weight:600; }
+    .resultado-item { padding:12px; margin-bottom:6px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+    .resultado-item:active { background:#eff6ff; border-color:#bfdbfe; }
+    .toast-app { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#1e293b; color:white; padding:12px 20px; border-radius:12px; font-size:0.9rem; z-index:3000; opacity:0; pointer-events:none; max-width:90%; text-align:center; transition:opacity 0.3s; }
+    .toast-app.show { opacity:1; } .toast-app.success { background:#059669; } .toast-app.error { background:#dc2626; }
+    .form-check { margin-right:10px; }
+    /* Historial en página */
+    .historia-card { background: #ffffff; border-radius: 14px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .historia-card .historia-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .historia-card .historia-fecha { font-size: 0.85rem; color: var(--text-light); }
+    .historia-card .historia-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+    .historia-card .historia-diagnostico { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .historia-card .historia-cie { display: inline-block; background: #eff6ff; color: var(--primary); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px; }
+    .historia-card .historia-detalles { display: none; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; font-size: 0.85rem; }
+    .historia-card .historia-detalles.mostrar { display: block; }
+    .historia-card .btn-ver-detalles { background: none; border: 1px solid var(--primary); color: var(--primary); padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
+    .cedula-display { background: #eff6ff; border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 0.9rem; margin-bottom: 12px; display: inline-block; }
+    /* Reportes */
+    .report-table { width:100%; border-collapse:collapse; }
+    .report-table th, .report-table td { border:1px solid var(--border); padding:8px; text-align:left; }
+    .report-table th { background:#f8fafc; }
+  </style>
+</head>
+<body>
+<header class="app-header">
+  <div><h1><i class="fas fa-hospital-alt me-1"></i> Maternidad</h1><div class="header-date" id="fechaActual"></div></div>
+</header>
+
+<main class="main-content">
+  <!-- Dashboard -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card" onclick="navegarA('pacientes')"><div class="stat-header"><div class="stat-icon blue"><i class="fas fa-users"></i></div><span class="stat-label">Pacientes</span></div><div class="stat-value" id="statPacientes">0</div></div>
+      <div class="stat-card" onclick="navegarA('citas')"><div class="stat-header"><div class="stat-icon green"><i class="fas fa-calendar-day"></i></div><span class="stat-label">Citas Hoy</span></div><div class="stat-value" id="statCitasHoy">0</div></div>
+      <div class="stat-card"><div class="stat-header"><div class="stat-icon orange"><i class="fas fa-clock"></i></div><span class="stat-label">Pendientes</span></div><div class="stat-value" id="statPendientes">0</div></div>
+      <div class="stat-card"><div class="stat-header"><div class="stat-icon red"><i class="fas fa-times-circle"></i></div><span class="stat-label">Canceladas</span></div><div class="stat-value" id="statCanceladas">0</div></div>
+    </div>
+    <div class="quick-actions">
+      <div class="quick-action" onclick="abrirModalPaciente()"><i class="fas fa-user-plus" style="font-size:1.5rem;color:#2563eb;"></i><div class="qa-label">Nuevo Paciente</div></div>
+      <div class="quick-action" onclick="abrirModalCita()"><i class="fas fa-calendar-plus" style="font-size:1.5rem;color:#059669;"></i><div class="qa-label">Agendar Cita</div></div>
+    </div>
+    <div class="card-app">
+      <div class="card-title-app"><i class="fas fa-list-ul"></i> Próximas Citas</div>
+      <div id="proximasCitasList" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Pacientes -->
+  <div class="page" id="page-pacientes">
+    <div class="search-wrapper"><i class="fas fa-search"></i><input type="search" class="search-input" id="buscarPacienteInput" placeholder="Buscar paciente..." oninput="filtrarPacientes()"></div>
+    <button class="btn-app btn-primary-app btn-block" onclick="abrirModalPaciente()" style="margin-bottom:12px;"><i class="fas fa-plus"></i> Registrar Paciente</button>
+    <div id="pacientesList"></div>
+  </div>
+
+  <!-- Citas -->
+  <div class="page" id="page-citas">
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input type="date" class="form-input-app" id="filtroFechaCitas" onchange="cargarCitas()" style="flex:1;">
+      <select class="form-input-app" id="filtroEstadoCitas" onchange="cargarCitas()" style="width:130px;">
+        <option value="">Todos</option><option value="Pendiente">Pendiente</option><option value="Completada">Completada</option><option value="Cancelada">Cancelada</option>
+      </select>
+      <button type="button" class="btn-app btn-primary-app" onclick="limpiarFiltrosCitas()" style="white-space:nowrap;"><i class="fas fa-broom"></i> Limpiar</button>
+      <button type="button" class="btn-app btn-primary-app" onclick="imprimirReporteDiario()" style="white-space:nowrap;"><i class="fas fa-print"></i> Imprimir</button>
+    </div>
+    <button class="btn-app btn-primary-app btn-block" onclick="abrirModalCita()" style="margin-bottom:12px;"><i class="fas fa-plus"></i> Nueva Cita</button>
+    <div id="citasList"></div>
+  </div>
+
+  <!-- HISTORIAL (INTEGRADO EN PÁGINA) -->
+  <div class="page" id="page-historial">
+    <div class="form-group-app">
+      <label class="form-label-app">Buscar Paciente</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" class="form-input-app" id="buscarPacienteHistoriaInput" placeholder="Cédula o nombre..." oninput="buscarPacienteHistoria()" autocomplete="off" style="flex:1;">
+        <button type="button" class="btn-app btn-primary-app" onclick="buscarPacienteHistoria()"><i class="fas fa-search"></i></button>
+      </div>
+      <div id="resultadosBusquedaHistoria" style="margin-top:8px;max-height:150px;overflow-y:auto;"></div>
+    </div>
+    <!-- CONTENEDOR DEL HISTORIAL -->
+    <div id="historialContainer"></div>
+  </div>
+
+  <!-- REPORTES -->
+  <div class="page" id="page-reportes">
+    <div class="form-group-app">
+      <label class="form-label-app">Tipo de Filtro</label>
+      <select class="form-input-app" id="tipoFiltroReporte" onchange="cambiarModoReporte()">
+        <option value="mes" selected>Por Mes</option>
+        <option value="rango">Por Rango de Fechas</option>
+      </select>
+    </div>
+    <div id="filtroMesContainer">
+      <div class="form-group-app">
+        <label class="form-label-app">Mes y Año</label>
+        <div style="display:flex;gap:8px;">
+          <select class="form-input-app" id="reporteMes">
+            <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option>
+            <option value="5" selected>Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option>
+            <option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+          <select class="form-input-app" id="reporteAnio">
+            <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="filtroRangoContainer" style="display:none;">
+      <div class="form-group-app">
+        <label class="form-label-app">Fecha Inicio</label>
+        <input type="date" class="form-input-app" id="reporteFechaInicio">
+      </div>
+      <div class="form-group-app">
+        <label class="form-label-app">Fecha Fin</label>
+        <input type="date" class="form-input-app" id="reporteFechaFin">
+      </div>
+    </div>
+    <button class="btn-app btn-primary-app btn-block" onclick="generarReporte()"><i class="fas fa-chart-bar"></i> Generar Reporte</button>
+    <div id="reporteContainer" class="mt-3"></div>
+  </div>
+</main>
+
+<!-- Navegación inferior (5 botones) -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="dashboard" onclick="navegarA('dashboard')"><i class="fas fa-home"></i><span>Inicio</span></button>
+  <button class="nav-item" data-page="pacientes" onclick="navegarA('pacientes')"><i class="fas fa-users"></i><span>Pacientes</span></button>
+  <button class="nav-item" data-page="citas" onclick="navegarA('citas')"><i class="fas fa-calendar-alt"></i><span>Citas</span></button>
+  <button class="nav-item" data-page="historial" onclick="navegarA('historial')"><i class="fas fa-history"></i><span>Historial</span></button>
+  <button class="nav-item" data-page="reportes" onclick="navegarA('reportes')"><i class="fas fa-chart-bar"></i><span>Reportes</span></button>
+</nav>
+
+<!-- Modales (Paciente, Cita, Historia Clínica) – sin cambios respecto a versiones anteriores -->
+<div class="modal-app" id="modalPaciente">
+  <div class="modal-app-content">
+    <div class="modal-handle"></div>
+    <div class="modal-app-header">
+      <span class="modal-app-title" id="modalPacienteTitulo">Registrar Paciente</span>
+      <button class="modal-close" onclick="cerrarModal('modalPaciente')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="formPaciente" onsubmit="return guardarPaciente(event);">
+      <div class="form-group-app"><label class="form-label-app">N° Historia Médica (opcional)</label><input type="text" class="form-input-app" name="nroHistoria" id="nroHistoriaInput"></div>
+      <div class="form-group-app"><label class="form-label-app">Cédula *</label><input type="text" class="form-input-app" name="cedula" id="cedulaInput" required></div>
+      <div style="display:flex;gap:8px;"><div class="form-group-app" style="flex:1;"><label class="form-label-app">Nombres *</label><input type="text" class="form-input-app" name="nombres" id="nombresInput" required></div><div class="form-group-app" style="flex:1;"><label class="form-label-app">Apellidos *</label><input type="text" class="form-input-app" name="apellidos" id="apellidosInput" required></div></div>
+      <div class="form-group-app"><label class="form-label-app">Fecha Nacimiento *</label><input type="date" class="form-input-app" name="fechaNacimiento" id="fechaNacimientoInput" required></div>
+      <div style="display:flex;gap:8px;"><div class="form-group-app" style="flex:1;"><label class="form-label-app">Teléfono *</label><input type="tel" class="form-input-app" name="telefono" id="telefonoInput" required></div><div class="form-group-app" style="flex:1;"><label class="form-label-app">Género</label><select class="form-input-app" name="genero" id="generoInput"><option value="">Seleccionar</option><option>Femenino</option></select></div></div>
+      <div class="form-group-app"><label class="form-label-app">Email</label><input type="email" class="form-input-app" name="email" id="emailInput"></div>
+      <div class="form-group-app"><label class="form-label-app">Dirección</label><input type="text" class="form-input-app" name="direccion" id="direccionInput"></div>
+      <button type="submit" class="btn-app btn-primary-app btn-block" id="btnGuardarPaciente"><i class="fas fa-save"></i> Registrar</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-app" id="modalCita">
+  <div class="modal-app-content">
+    <div class="modal-handle"></div>
+    <div class="modal-app-header"><span class="modal-app-title">Agendar Cita</span><button class="modal-close" onclick="cerrarModal('modalCita')"><i class="fas fa-times"></i></button></div>
+    <form id="formCita" onsubmit="return guardarCita(event);">
+      <div class="form-group-app"><label class="form-label-app">Buscar Paciente *</label>
+        <input type="text" class="form-input-app" id="buscarPacienteCitaInput" placeholder="Cédula o nombre..." oninput="buscarPacienteCita()" autocomplete="off">
+        <div id="resultadosBusquedaCita" style="margin-top:8px;max-height:150px;overflow-y:auto;"></div>
+        <input type="hidden" name="pacienteCedula" id="pacienteCedulaHidden">
+        <div id="pacienteSeleccionadoCita" style="display:none;margin-top:8px;"></div>
+      </div>
+      <div class="form-group-app"><label class="form-label-app">Tipo de Consulta *</label><select class="form-input-app" name="tipoMaternidad" id="tipoMaternidadSelect" required></select></div>
+      <div class="form-group-app"><label class="form-label-app">¿Primera Vez o Sucesiva? *</label>
+        <select class="form-input-app" name="tipoConsulta" id="tipoConsultaSelect" required>
+          <option value="">Seleccionar...</option>
+          <option value="primera">🆕 Primera Vez</option>
+          <option value="consecutiva">🔄 Sucesiva</option>
+        </select>
+      </div>
+      <div class="form-group-app"><label class="form-label-app">Médico *</label><select class="form-input-app" name="medico" id="medicoSelectCita" required onchange="cargarHorarios()"></select></div>
+      <div style="display:flex;gap:8px;"><div class="form-group-app" style="flex:1;"><label class="form-label-app">Fecha *</label><input type="date" class="form-input-app" name="fecha" id="fechaCitaInput" required onchange="actualizarIndicadorCupos()"></div><div class="form-group-app" style="flex:1;"><label class="form-label-app">Hora *</label><select class="form-input-app" name="hora" id="horaCitaSelect" required><option value="">Seleccionar...</option></select></div></div>
+      <div class="form-group-app"><label class="form-label-app">Motivo *</label><textarea class="form-input-app" name="motivo" required></textarea></div>
+      <button type="submit" class="btn-app btn-primary-app btn-block" id="btnAgendarCita"><i class="fas fa-calendar-check"></i> Agendar Cita</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-app" id="modalHistoria">
+  <div class="modal-app-content">
+    <div class="modal-handle"></div>
+    <div class="modal-app-header"><span class="modal-app-title"><i class="fas fa-file-medical"></i> Historia Clínica</span><button class="modal-close" onclick="cerrarModal('modalHistoria')"><i class="fas fa-times"></i></button></div>
+    <form id="formHistoria" onsubmit="return guardarHistoria(event);">
+      <input type="hidden" name="citaID" id="historiaCitaID">
+      <input type="hidden" name="pacienteCedula" id="historiaPacienteCedula">
+      <input type="hidden" name="fecha" id="historiaFecha">
+      <input type="hidden" name="medico" id="historiaMedico">
+      <input type="hidden" name="tipoMaternidad" id="historiaTipoMaternidad">
+      <div class="card-app" id="historiaPacienteInfo"></div>
+      <div class="form-group-app"><label class="form-label-app">Diagnóstico (CIE-11)</label>
+        <div style="display:flex;gap:8px;"><input type="text" class="form-input-app" id="buscarCIEInput" placeholder="Buscar diagnóstico..." oninput="buscarCIE()"><button type="button" class="btn-app btn-primary-app" onclick="buscarCIE()"><i class="fas fa-search"></i></button></div>
+        <div id="resultadosCIE" style="margin-top:8px;max-height:150px;overflow-y:auto;"></div>
+        <input type="hidden" name="codigoCIE11" id="codigoCIE11">
+      </div>
+      <div class="form-group-app"><label class="form-label-app">Descripción</label><textarea class="form-input-app" name="diagnostico" id="diagnosticoTextarea" required></textarea></div>
+      <div class="form-group-app"><label class="form-label-app">Ecografías realizadas</label><div id="checkEcografias" class="d-flex flex-wrap gap-2"></div></div>
+      <div class="form-group-app"><label class="form-label-app">Procedimientos</label><div id="checkProcedimientos" class="d-flex flex-wrap gap-2"></div></div>
+      <button type="submit" class="btn-app btn-success-app btn-block"><i class="fas fa-save"></i> Guardar Historia</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast-app" id="toast"></div>
+
+<script>
+  // ========== NAVEGACIÓN Y MODALES ==========
+  function navegarA(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelector('[data-page="' + page + '"]').classList.add('active');
+    if (page === 'dashboard') cargarDashboard();
+    if (page === 'pacientes') cargarListaPacientes();
+    if (page === 'citas') cargarCitas();
+    if (page === 'historial') limpiarHistorial();
+  }
+  function abrirModal(id) { document.getElementById(id).classList.add('show'); document.body.style.overflow = 'hidden'; }
+  function cerrarModal(id) { document.getElementById(id).classList.remove('show'); document.body.style.overflow = ''; }
+  function mostrarToast(msg, tipo) {
+    tipo = tipo || 'success';
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast-app ' + tipo + ' show';
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
+  }
+
+  // ========== INICIALIZACIÓN ==========
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('fechaActual').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('filtroFechaCitas').value = '';
+    document.getElementById('fechaCitaInput').min = new Date().toISOString().split('T')[0];
+    cargarDashboard();
+    cargarMedicos();
+    cargarTiposMaternidad();
+    cargarCheckboxesEcografias();
+    cargarCheckboxesProcedimientos();
+    document.querySelectorAll('.modal-app').forEach(m => m.addEventListener('click', function(e) { if (e.target === this) cerrarModal(this.id); }));
+    cambiarModoReporte();
+  });
+
+  function cargarTiposMaternidad() {
+    var tipos = ['Adolescente','Alto Riesgo Prenatal Obstétrico','Prenatal Diabetes','Ginecología','Siempre','Perinatal'];
+    var sel = document.getElementById('tipoMaternidadSelect');
+    tipos.forEach(t => sel.innerHTML += '<option value="'+t+'">'+t+'</option>');
+  }
+  function cargarCheckboxesEcografias() {
+    var ecos = ['Adolescentes','Prenatal','Diabetes','Ginecológico','Siempre','De Consulta'];
+    var container = document.getElementById('checkEcografias');
+    ecos.forEach(eco => container.innerHTML += '<div class="form-check"><input class="form-check-input" type="checkbox" name="ecografias" value="'+eco+'" id="eco_'+eco+'"><label class="form-check-label" for="eco_'+eco+'">'+eco+'</label></div>');
+  }
+  function cargarCheckboxesProcedimientos() {
+    var procs = ['Citología Adolescente','Citología Prenatal','Citología Diabetes','Citología Ginecológica','Citología Siempre','Citología Consulta','Colocación de DIU','Post Operados','Implanol','Método Anticonceptivo Oral','Método Anticonceptivo Sayana','Biopsia','Plasma','55 años y más'];
+    var container = document.getElementById('checkProcedimientos');
+    procs.forEach(proc => container.innerHTML += '<div class="form-check"><input class="form-check-input" type="checkbox" name="procedimientos" value="'+proc+'" id="proc_'+proc+'"><label class="form-check-label" for="proc_'+proc+'">'+proc+'</label></div>');
+  }
+
+  // ========== DASHBOARD ==========
+  function cargarDashboard() {
+    google.script.run.withSuccessHandler(function(d) {
+      document.getElementById('statPacientes').textContent = d.totalPacientes;
+      document.getElementById('statCitasHoy').textContent = d.citasHoy;
+      document.getElementById('statPendientes').textContent = d.citasPendientes;
+      document.getElementById('statCanceladas').textContent = d.citasCanceladas;
+      renderProximasCitas(d.proximasCitas);
+    }).obtenerEstadisticas();
+  }
+  function formatearFechaLegible(fechaISO) {
+    if (!fechaISO) return '';
+    var partes = fechaISO.split('-');
+    if (partes.length !== 3) return fechaISO;
+    return partes[2] + '/' + partes[1] + '/' + partes[0];
+  }
+  function renderProximasCitas(citas) {
+    var c = document.getElementById('proximasCitasList');
+    if (!citas.length) { c.innerHTML = '<div class="empty-state">No hay citas pendientes</div>'; return; }
+    c.innerHTML = citas.map(ct => 
+      '<div class="cita-item"><div class="cita-hora">'+ct.hora+'</div><div style="flex:1;"><strong>'+ct.nombrePaciente+'</strong><br><small>'+ct.medico+' - '+ct.tipoMaternidad+' ('+ (ct.tipoConsulta==='primera'?'1ra Vez':'Sucesiva') +')</small><br><small>📅 '+formatearFechaLegible(ct.fecha)+'</small></div></div>'
+    ).join('');
+  }
+
+  // ========== PACIENTES ==========
+  var modoEdicion = false;
+  var cedulaEditando = '';
+
+  function abrirModalPaciente() {
+    modoEdicion = false;
+    cedulaEditando = '';
+    document.getElementById('formPaciente').reset();
+    document.getElementById('modalPacienteTitulo').textContent = 'Registrar Paciente';
+    document.getElementById('btnGuardarPaciente').innerHTML = '<i class="fas fa-save"></i> Registrar';
+    document.getElementById('cedulaInput').disabled = false;
+    document.getElementById('cedulaInput').style.backgroundColor = '';
+    abrirModal('modalPaciente');
+  }
+
+  function editarPaciente(cedula) {
+    google.script.run.withSuccessHandler(function(paciente) {
+      if (!paciente) { mostrarToast('Paciente no encontrado', 'error'); return; }
+      modoEdicion = true;
+      cedulaEditando = paciente.cedula;
+      document.getElementById('modalPacienteTitulo').textContent = 'Editar Paciente';
+      document.getElementById('btnGuardarPaciente').innerHTML = '<i class="fas fa-save"></i> Actualizar';
+      document.getElementById('nroHistoriaInput').value = paciente.nroHistoria || '';
+      document.getElementById('cedulaInput').value = paciente.cedula;
+      document.getElementById('cedulaInput').disabled = true;
+      document.getElementById('cedulaInput').style.backgroundColor = '#e9ecef';
+      document.getElementById('nombresInput').value = paciente.nombres;
+      document.getElementById('apellidosInput').value = paciente.apellidos;
+      document.getElementById('fechaNacimientoInput').value = paciente.fechaNacimiento;
+      document.getElementById('telefonoInput').value = paciente.telefono;
+      document.getElementById('generoInput').value = paciente.genero || '';
+      document.getElementById('emailInput').value = paciente.email || '';
+      document.getElementById('direccionInput').value = paciente.direccion || '';
+      abrirModal('modalPaciente');
+    }).buscarPacientePorCedula(cedula);
+  }
+
+  function guardarPaciente(event) {
+    event.preventDefault();
+    var fd = new FormData(document.getElementById('formPaciente'));
+    var datos = {};
+    fd.forEach((v,k) => datos[k] = v);
+    if (modoEdicion) datos.cedula = document.getElementById('cedulaInput').value;
+    if (!datos.cedula || !datos.nombres || !datos.apellidos || !datos.fechaNacimiento || !datos.telefono) {
+      mostrarToast('Complete los campos obligatorios (cédula, nombres, apellidos, fecha nac., teléfono)', 'error');
+      return false;
+    }
+    var funcion = modoEdicion ? 'actualizarPaciente' : 'registrarPaciente';
+    google.script.run.withSuccessHandler(function(r) {
+      if (r.success) { mostrarToast(r.message); cerrarModal('modalPaciente'); cargarListaPacientes(); cargarDashboard(); }
+      else mostrarToast(r.message, 'error');
+    })[funcion](datos);
+    return false;
+  }
+
+  function cargarListaPacientes() { google.script.run.withSuccessHandler(renderPacientes).buscarPacientes(''); }
+  function renderPacientes(lista) {
+    var c = document.getElementById('pacientesList');
+    if (!lista.length) { c.innerHTML = '<div class="empty-state">No hay pacientes</div>'; return; }
+    c.innerHTML = lista.map(p => '<div class="paciente-card"><div class="paciente-header"><div><div class="paciente-nombre">'+p.nombreCompleto+'</div><div class="paciente-cedula">CI: '+p.cedula+'</div></div><span class="badge-app" style="background:#eff6ff;color:#2563eb;">HC: '+(p.nroHistoria||'N/A')+'</span></div><div class="paciente-info"><span><i class="fas fa-phone"></i> '+p.telefono+'</span><span><i class="fas fa-birthday-cake"></i> '+p.edad+' años</span><button class="btn-app btn-sm" style="margin-left:auto;padding:4px 8px;" onclick="event.stopPropagation();editarPaciente(\''+p.cedula+'\')"><i class="fas fa-edit"></i></button></div></div>').join('');
+  }
+  function filtrarPacientes() {
+    var t = document.getElementById('buscarPacienteInput').value;
+    google.script.run.withSuccessHandler(renderPacientes).buscarPacientes(t);
+  }
+
+  // ========== CITAS ==========
+  function abrirModalCita() {
+    document.getElementById('formCita').reset();
+    document.getElementById('resultadosBusquedaCita').innerHTML = '';
+    document.getElementById('pacienteSeleccionadoCita').style.display = 'none';
+    document.getElementById('horaCitaSelect').innerHTML = '<option value="">Seleccionar...</option>';
+    document.getElementById('btnAgendarCita').disabled = false;
+    document.getElementById('fechaCitaInput').min = new Date().toISOString().split('T')[0];
+    abrirModal('modalCita');
+  }
+  function buscarPacienteCita() {
+    var termino = document.getElementById('buscarPacienteCitaInput').value.trim();
+    var container = document.getElementById('resultadosBusquedaCita');
+    if (termino.length < 1) { container.innerHTML = ''; return; }
+    container.innerHTML = '<div style="text-align:center;padding:8px;color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Buscando...</div>';
+    google.script.run.withSuccessHandler(function(pacientes) {
+      if (!pacientes || !pacientes.length) { container.innerHTML = '<div style="padding:10px;background:#fef2f2;border-radius:8px;color:#dc2626;">No se encontraron pacientes</div>'; return; }
+      var html = '';
+      pacientes.forEach(function(p) {
+        html += '<div class="resultado-item" onclick="seleccionarPacienteCita(\''+p.cedula+'\')"><div style="display:flex;justify-content:space-between;"><strong>'+p.nombreCompleto+'</strong><span class="badge-app" style="background:#eff6ff;color:#2563eb;">HC: '+(p.nroHistoria||'N/A')+'</span></div><div style="font-size:0.8rem;color:#64748b;">CI: '+p.cedula+' • '+p.edad+' años</div></div>';
+      });
+      container.innerHTML = html;
+    }).buscarPacientes(termino);
+  }
+  function seleccionarPacienteCita(cedula) {
+    google.script.run.withSuccessHandler(function(p) {
+      document.getElementById('pacienteCedulaHidden').value = p.cedula;
+      document.getElementById('buscarPacienteCitaInput').value = p.nombreCompleto;
+      document.getElementById('resultadosBusquedaCita').innerHTML = '';
+      document.getElementById('pacienteSeleccionadoCita').style.display = 'block';
+      document.getElementById('pacienteSeleccionadoCita').innerHTML = '<div style="padding:10px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:8px;"><strong>'+p.nombreCompleto+'</strong><br>CI: '+p.cedula+' • HC: '+(p.nroHistoria||'N/A')+'</div>';
+    }).buscarPacientePorCedula(cedula);
+  }
+  function cargarMedicos() {
+    google.script.run.withSuccessHandler(function(medicos) {
+      var sel = document.getElementById('medicoSelectCita');
+      medicos.forEach(function(m) { sel.innerHTML += '<option value="'+m.nombre+'">'+m.nombre+' - '+m.especialidad+'</option>'; });
+    }).obtenerMedicos();
+  }
+  function cargarHorarios() {
+    var med = document.getElementById('medicoSelectCita').value;
+    var fec = document.getElementById('fechaCitaInput').value;
+    var sel = document.getElementById('horaCitaSelect');
+    if (!med || !fec) return;
+    google.script.run.withSuccessHandler(function(horas) {
+      sel.innerHTML = '<option value="">Seleccionar...</option>';
+      if (!horas.length) sel.innerHTML += '<option disabled>Sin disponibilidad</option>';
+      else horas.forEach(function(h) { sel.innerHTML += '<option value="'+h+'">'+h+'</option>'; });
+    }).obtenerHorariosDisponibles(med, fec);
+  }
+  function actualizarIndicadorCupos() { cargarHorarios(); }
+  function guardarCita(event) {
+    event.preventDefault();
+    var fd = new FormData(document.getElementById('formCita'));
+    var datos = {}; fd.forEach((v,k) => datos[k] = v);
+    if (!datos.pacienteCedula) { mostrarToast('Seleccione un paciente','error'); return false; }
+    if (!datos.tipoMaternidad) { mostrarToast('Seleccione tipo de consulta','error'); return false; }
+    if (!datos.tipoConsulta) { mostrarToast('Indique si es Primera Vez o Sucesiva','error'); return false; }
+    if (!datos.medico || !datos.fecha || !datos.hora || !datos.motivo) { mostrarToast('Complete todos los campos','error'); return false; }
+    var dia = new Date(datos.fecha+'T00:00:00').getDay();
+    if (dia === 0 || dia === 6) { mostrarToast('Solo se agenda de lunes a viernes','error'); return false; }
+    var btn = document.getElementById('btnAgendarCita');
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Agendando...';
+    google.script.run.withSuccessHandler(function(r) {
+      btn.disabled = false; btn.innerHTML = '<i class="fas fa-calendar-check"></i> Agendar Cita';
+      if (r.success) {
+        mostrarToast(r.message);
+        cerrarModal('modalCita');
+        document.getElementById('formCita').reset();
+        document.getElementById('pacienteSeleccionadoCita').style.display = 'none';
+        cargarCitas(); cargarDashboard();
+      } else mostrarToast(r.message, 'error');
+    }).agendarCita(datos);
+    return false;
+  }
+  function cargarCitas() {
+    var filtros = { fecha: document.getElementById('filtroFechaCitas').value, estado: document.getElementById('filtroEstadoCitas').value };
+    google.script.run.withSuccessHandler(renderCitas).obtenerCitas(filtros);
+  }
+  function limpiarFiltrosCitas() {
+    document.getElementById('filtroFechaCitas').value = '';
+    document.getElementById('filtroEstadoCitas').value = '';
+    cargarCitas();
+  }
+  function renderCitas(citas) {
+    var c = document.getElementById('citasList');
+    if (!citas.length) { c.innerHTML = '<div class="empty-state">No hay citas</div>'; return; }
+    c.innerHTML = citas.map(ct => {
+      var acc = ct.estado === 'Pendiente' ? '<div style="display:flex;gap:3px;"><button class="btn-icon btn-icon-success" onclick="event.stopPropagation();completarCitaApp(\''+ct.id+'\')"><i class="fas fa-check"></i></button><button class="btn-icon btn-icon-danger" onclick="event.stopPropagation();cancelarCitaApp(\''+ct.id+'\')"><i class="fas fa-times"></i></button></div>' : '';
+      return '<div class="cita-item"><div class="cita-hora '+ct.estado.toLowerCase()+'">'+ct.hora+'</div><div style="flex:1;"><strong>'+ct.nombrePaciente+'</strong><br><small>'+ct.medico+' - '+ct.tipoMaternidad+' ('+ (ct.tipoConsulta==='primera'?'1ra Vez':'Sucesiva') +')</small><br><small>📅 '+formatearFechaLegible(ct.fecha)+'</small></div><span class="badge-app badge-'+ct.estado.toLowerCase()+'">'+ct.estado+'</span>'+acc+'</div>';
+    }).join('');
+  }
+  function completarCitaApp(id) {
+    if (!confirm('¿Marcar como completada y registrar historia clínica?')) return;
+    google.script.run.withSuccessHandler(function(r) {
+      if (r.success) {
+        google.script.run.withSuccessHandler(function(cita) {
+          if (cita) abrirModalHistoria(cita);
+          cargarCitas(); cargarDashboard();
+        }).obtenerCitaPorID(id);
+      } else mostrarToast(r.message, 'error');
+    }).completarCita(id);
+  }
+  function cancelarCitaApp(id) {
+    if (!confirm('¿Cancelar cita?')) return;
+    google.script.run.withSuccessHandler(function(r) { mostrarToast(r.message); cargarCitas(); cargarDashboard(); }).cancelarCita(id);
+  }
+
+  // ========== HISTORIA CLÍNICA ==========
+  function abrirModalHistoria(cita) {
+    document.getElementById('historiaCitaID').value = cita.id;
+    document.getElementById('historiaPacienteCedula').value = cita.pacienteCedula;
+    document.getElementById('historiaFecha').value = cita.fecha;
+    document.getElementById('historiaMedico').value = cita.medico;
+    document.getElementById('historiaTipoMaternidad').value = cita.tipoMaternidad || '';
+    google.script.run.withSuccessHandler(function(p) {
+      document.getElementById('historiaPacienteInfo').innerHTML = '<strong>'+p.nombreCompleto+'</strong> | HC: '+(p.nroHistoria||'N/A')+' | CI: '+p.cedula;
+    }).buscarPacientePorCedula(cita.pacienteCedula);
+    document.getElementById('formHistoria').reset();
+    document.getElementById('buscarCIEInput').value = '';
+    document.getElementById('resultadosCIE').innerHTML = '';
+    document.getElementById('codigoCIE11').value = '';
+    document.getElementById('diagnosticoTextarea').value = '';
+    abrirModal('modalHistoria');
+  }
+  function buscarCIE() {
+    var termino = document.getElementById('buscarCIEInput').value.trim();
+    if (termino.length < 2) return;
+    google.script.run.withSuccessHandler(function(lista) {
+      var html = '';
+      lista.forEach(function(d) {
+        html += '<div class="resultado-item" onclick="seleccionarCIE(\''+d.codigo+'\',\''+d.descripcion+'\')"><strong>'+d.codigo+'</strong> - '+d.descripcion+' <small>('+d.capitulo+')</small></div>';
+      });
+      document.getElementById('resultadosCIE').innerHTML = html;
+    }).buscarDiagnosticoCIE11(termino);
+  }
+  function seleccionarCIE(codigo, descripcion) {
+    document.getElementById('codigoCIE11').value = codigo;
+    document.getElementById('buscarCIEInput').value = codigo + ' - ' + descripcion;
+    document.getElementById('diagnosticoTextarea').value = descripcion;
+    document.getElementById('resultadosCIE').innerHTML = '';
+  }
+  function guardarHistoria(event) {
+    event.preventDefault();
+    var fd = new FormData(document.getElementById('formHistoria'));
+    var datos = {}; fd.forEach((v,k) => datos[k] = v);
+    datos.ecografias = [];
+    document.querySelectorAll('input[name="ecografias"]:checked').forEach(cb => datos.ecografias.push(cb.value));
+    datos.procedimientos = [];
+    document.querySelectorAll('input[name="procedimientos"]:checked').forEach(cb => datos.procedimientos.push(cb.value));
+    google.script.run.withSuccessHandler(function(r) {
+      if (r.success) { mostrarToast('Historia clínica guardada'); cerrarModal('modalHistoria'); }
+      else mostrarToast(r.message, 'error');
+    }).guardarHistoriaClinica(datos);
+    return false;
+  }
+
+  // ========== HISTORIAL (INTEGRADO) ==========
+  function buscarPacienteHistoria() {
+    var termino = document.getElementById('buscarPacienteHistoriaInput').value.trim();
+    var container = document.getElementById('resultadosBusquedaHistoria');
+    if (termino.length < 1) { container.innerHTML = ''; return; }
+    container.innerHTML = '<div style="text-align:center;padding:8px;"><i class="fas fa-spinner fa-spin"></i> Buscando...</div>';
+    google.script.run.withSuccessHandler(function(pacientes) {
+      if (!pacientes || !pacientes.length) { container.innerHTML = '<div class="p-2" style="background:#fef2f2;border-radius:8px;color:#dc2626;">No encontrado</div>'; return; }
+      var html = '';
+      pacientes.forEach(function(p) {
+        html += '<div class="resultado-item" onclick="cargarHistorial(\''+p.cedula+'\')"><strong>'+p.nombreCompleto+'</strong><br><small>CI: '+p.cedula+' | HC: '+(p.nroHistoria||'N/A')+'</small></div>';
+      });
+      container.innerHTML = html;
+    }).buscarPacientes(termino);
+  }
+
+  function cargarHistorial(cedula) {
+    console.log('Cargando historial para: ' + cedula);
+    if (!cedula) { mostrarToast('Cédula no válida', 'error'); return; }
+    var container = document.getElementById('historialContainer');
+    container.innerHTML = '<div style="text-align:center;padding:16px;"><i class="fas fa-spinner fa-spin"></i> Buscando historias para CI: <strong>' + cedula + '</strong>...</div>';
+    google.script.run
+      .withSuccessHandler(function(historias) {
+        console.log('Historias recibidas:', historias);
+        if (!historias || !historias.length) {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-folder-open"></i><p>No se encontraron historias para CI: <strong>' + cedula + '</strong></p></div>';
+          return;
+        }
+        var html = '<div class="cedula-display">CI: ' + cedula + ' – ' + historias.length + ' historias</div>';
+        historias.forEach(function(h, idx) {
+          var idUnico = 'historia-' + idx + '-' + Date.now();
+          html += '<div class="historia-card">';
+          html += '<div class="historia-header"><div class="historia-fecha"><i class="far fa-calendar-alt me-1"></i> ' + h.fecha + '</div><span class="historia-badge">' + (h.tipoMaternidad || '') + '</span></div>';
+          html += '<div class="historia-diagnostico">' + (h.diagnostico || 'Sin diagnóstico') + '</div>';
+          if (h.codigoCIE11) html += '<span class="historia-cie">' + h.codigoCIE11 + '</span>';
+          html += '<div id="' + idUnico + '" class="historia-detalles">';
+          if (h.ecografias && h.ecografias.length) html += '<p><strong>Ecografías:</strong> ' + h.ecografias.join(', ') + '</p>';
+          if (h.procedimientos && h.procedimientos.length) html += '<p><strong>Procedimientos:</strong> ' + h.procedimientos.join(', ') + '</p>';
+          html += '<p><small><i class="fas fa-user-md me-1"></i> ' + (h.medico || '') + '</small></p>';
+          html += '</div>';
+          html += '<button class="btn-ver-detalles mt-2" onclick="toggleDetalles(\'' + idUnico + '\')">Ver detalles <i class="fas fa-chevron-down"></i></button>';
+          html += '</div>';
+        });
+        container.innerHTML = html;
+      })
+      .withFailureHandler(function(err) {
+        container.innerHTML = '<div class="empty-state" style="color:#dc2626;"><i class="fas fa-exclamation-triangle"></i><p>Error: ' + err.message + '</p></div>';
+      })
+      .obtenerTodasLasHistorias(cedula);
+  }
+
+  function toggleDetalles(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.classList.toggle('mostrar');
+      var btn = el.parentElement.querySelector('.btn-ver-detalles');
+      if (btn) {
+        btn.innerHTML = el.classList.contains('mostrar') ? 'Ocultar detalles <i class="fas fa-chevron-up"></i>' : 'Ver detalles <i class="fas fa-chevron-down"></i>';
+      }
+    }
+  }
+
+  function limpiarHistorial() {
+    document.getElementById('buscarPacienteHistoriaInput').value = '';
+    document.getElementById('resultadosBusquedaHistoria').innerHTML = '';
+    document.getElementById('historialContainer').innerHTML = '';
+  }
+
+  // ========== REPORTES ==========
+  function cambiarModoReporte() {
+    var tipo = document.getElementById('tipoFiltroReporte').value;
+    if (tipo === 'mes') {
+      document.getElementById('filtroMesContainer').style.display = 'block';
+      document.getElementById('filtroRangoContainer').style.display = 'none';
+    } else {
+      document.getElementById('filtroMesContainer').style.display = 'none';
+      document.getElementById('filtroRangoContainer').style.display = 'block';
+    }
+  }
+
+  function generarReporte() {
+    var tipo = document.getElementById('tipoFiltroReporte').value;
+    var filtros = {};
+    if (tipo === 'mes') {
+      filtros.mes = parseInt(document.getElementById('reporteMes').value);
+      filtros.anio = parseInt(document.getElementById('reporteAnio').value);
+    } else {
+      filtros.fechaInicio = document.getElementById('reporteFechaInicio').value;
+      filtros.fechaFin = document.getElementById('reporteFechaFin').value;
+      if (!filtros.fechaInicio || !filtros.fechaFin) { mostrarToast('Seleccione ambas fechas', 'error'); return; }
+    }
+    var container = document.getElementById('reporteContainer');
+    container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Generando reporte...</p></div>';
+    google.script.run
+      .withSuccessHandler(function(data) {
+        if (data.error) { container.innerHTML = '<div class="empty-state" style="color:#dc2626;"><i class="fas fa-exclamation-triangle"></i><p>Error: ' + data.error + '</p></div>'; return; }
+        renderReporte(data);
+      })
+      .withFailureHandler(function(err) { container.innerHTML = '<div class="empty-state" style="color:#dc2626;"><i class="fas fa-exclamation-triangle"></i><p>Error de conexión: ' + err.message + '</p></div>'; })
+      .generarReporte(filtros);
+  }
+
+  function renderReporte(data) {
+    var html = '';
+    html += '<div class="card-app"><div class="card-title-app"><i class="fas fa-users"></i> Resumen General</div>';
+    html += '<p><strong>Citas completadas:</strong> ' + data.totalCompletadas + '</p>';
+    html += '<p><strong>Citas canceladas:</strong> ' + data.totalCanceladas + '</p>';
+    html += '<p><strong>Pacientes primera vez:</strong> ' + data.pacientesPrimera + '</p>';
+    html += '<p><strong>Pacientes sucesivos:</strong> ' + data.pacientesSucesiva + '</p>';
+    html += '<h6 class="mt-2">Por Tipo de Consulta</h6>';
+    html += '<table class="report-table"><thead><tr><th>Tipo</th><th>Primera Vez</th><th>Sucesivas</th><th>Total</th></tr></thead><tbody>';
+    for (var tipo in data.porTipo) {
+      var t = data.porTipo[tipo];
+      html += '<tr><td>' + tipo + '</td><td>' + t.primera + '</td><td>' + t.sucesiva + '</td><td>' + (t.primera + t.sucesiva) + '</td></tr>';
+    }
+    html += '</tbody></table></div>';
+    html += '<div class="card-app"><div class="card-title-app"><i class="fas fa-file-image"></i> Ecografías</div>';
+    if (data.ecografias.length === 0) html += '<p>Sin datos</p>';
+    else {
+      html += '<table class="report-table"><thead><tr><th>Ecografía</th><th>Primera Vez</th><th>Sucesivas</th><th>Total</th></tr></thead><tbody>';
+      data.ecografias.forEach(function(e) { html += '<tr><td>' + e.nombre + '</td><td>' + e.primera + '</td><td>' + e.sucesiva + '</td><td>' + e.total + '</td></tr>'; });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    html += '<div class="card-app"><div class="card-title-app"><i class="fas fa-procedures"></i> Procedimientos</div>';
+    if (data.procedimientos.length === 0) html += '<p>Sin datos</p>';
+    else {
+      html += '<table class="report-table"><thead><tr><th>Procedimiento</th><th>Primera Vez</th><th>Sucesivas</th><th>Total</th></tr></thead><tbody>';
+      data.procedimientos.forEach(function(p) { html += '<tr><td>' + p.nombre + '</td><td>' + p.primera + '</td><td>' + p.sucesiva + '</td><td>' + p.total + '</td></tr>'; });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    html += '<div class="card-app"><div class="card-title-app"><i class="fas fa-stethoscope"></i> Top 25 Diagnósticos Generales</div>';
+    if (data.diagnosticos.length === 0) html += '<p>Sin datos</p>';
+    else {
+      html += '<table class="report-table"><thead><tr><th>Diagnóstico</th><th>Primera Vez</th><th>Sucesivas</th><th>Total</th></tr></thead><tbody>';
+      data.diagnosticos.forEach(function(d) { html += '<tr><td>' + d.clave + '</td><td>' + d.primera + '</td><td>' + d.sucesiva + '</td><td>' + d.total + '</td></tr>'; });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    html += '<div class="card-app"><div class="card-title-app"><i class="fas fa-list-alt"></i> Diagnósticos por Tipo de Consulta</div>';
+    for (var tipo in data.diagnosticosPorTipo) {
+      var diags = data.diagnosticosPorTipo[tipo];
+      if (diags.length === 0) continue;
+      html += '<h6 class="mt-2">' + tipo + '</h6>';
+      html += '<table class="report-table"><thead><tr><th>Diagnóstico</th><th>Primera Vez</th><th>Sucesivas</th><th>Total</th></tr></thead><tbody>';
+      diags.forEach(function(d) { html += '<tr><td>' + d.clave + '</td><td>' + d.primera + '</td><td>' + d.sucesiva + '</td><td>' + d.total + '</td></tr>'; });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    document.getElementById('reporteContainer').innerHTML = html;
+  }
+
+  // ========== IMPRESIÓN DIARIA DE CITAS ==========
+  function imprimirReporteDiario() {
+    var fecha = document.getElementById('filtroFechaCitas').value;
+    if (!fecha) { mostrarToast('Seleccione una fecha primero', 'error'); return; }
+    google.script.run.withSuccessHandler(function(citas) {
+      if (!citas || citas.length === 0) { mostrarToast('No hay citas para esta fecha', 'error'); return; }
+      var ventana = window.open('', '_blank', 'width=800,height=600');
+      ventana.document.write('<html><head><title>Citas del ' + fecha + '</title>');
+      ventana.document.write('<style>body{font-family:sans-serif;margin:20px;} table{border-collapse:collapse;width:100%;} th,td{border:1px solid #ddd;padding:8px;text-align:left;} th{background:#2563eb;color:white;}</style>');
+      ventana.document.write('</head><body>');
+      ventana.document.write('<h2>Citas del ' + fecha + '</h2>');
+      ventana.document.write('<table><tr><th>Hora</th><th>Paciente</th><th>Cédula</th><th>Médico</th><th>Motivo</th><th>Tipo Consulta</th><th>Tipo Maternidad</th></tr>');
+      citas.forEach(function(c) {
+        ventana.document.write('<tr><td>' + c.hora + '</td><td>' + c.nombrePaciente + '</td><td>' + c.pacienteCedula + '</td><td>' + c.medico + '</td><td>' + c.motivo + '</td><td>' + (c.tipoConsulta === 'primera' ? 'Primera' : 'Sucesiva') + '</td><td>' + c.tipoMaternidad + '</td></tr>');
+      });
+      ventana.document.write('</table>');
+      ventana.document.write('</body></html>');
+      ventana.document.close();
+      ventana.print();
+    }).obtenerCitas({ fecha: fecha });
+  }
+</script>
+</body>
+</html>
